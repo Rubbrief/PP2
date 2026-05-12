@@ -504,8 +504,7 @@ body{display:flex;min-height:100vh;overflow-x:hidden}
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 </head>
 <body>
-<div id="loginOverlay">
-  <div class="login-box">
+<div id="loginOverlay">  <div class="login-box">
     <h2>◈ Portfolio Tracker</h2>
     <p>เข้าสู่ระบบเพื่อซิงค์ข้อมูลข้ามอุปกรณ์<br>ข้อมูลของคุณปลอดภัยใน Google Cloud</p>
     <button class="google-btn" onclick="signInWithGoogle()">
@@ -515,6 +514,7 @@ body{display:flex;min-height:100vh;overflow-x:hidden}
     <button class="offline-btn" onclick="useOffline()">ใช้แบบออฟไลน์ (ไม่ซิงค์)</button>
   </div>
 </div>
+<div id="sbBackdrop" onclick="closeMobileSidebar()"></div>
 <nav class="sidebar" id="sidebar">
   <div class="sb-hdr">
     <span class="sb-logo">◈ Portfolio</span>
@@ -1334,6 +1334,10 @@ function clearAllData(){
 </div>
 
 <script>
+/* ─── GLOBAL STATE (declared first to avoid TDZ errors) ─── */
+let gmData={}, gmCat='all', gmSearch='', gmTimer=null, gmCdTimer=null, gmSec=30;
+let currentUser=null, cloudSaveTimer=null, portListener=null;
+
 /* ─── SIDEBAR & TAB SYSTEM ─── */
 function showTab(id){
   document.querySelectorAll('.sb-tab').forEach(b=>b.classList.remove('active'));
@@ -3041,8 +3045,10 @@ function renderSpStats(){
 function destroyChart(id){if(Charts[id]){Charts[id].destroy();delete Charts[id];}}
 function setCur(c){dispCur=c;updateCurUI();renderAll();}
 function updateCurUI(){
-  document.getElementById('bTHB').classList.toggle('on',dispCur==='THB');
-  document.getElementById('bUSD').classList.toggle('on',dispCur==='USD');
+  const bT=document.getElementById('bTHB');
+  const bU=document.getElementById('bUSD');
+  if(bT) bT.classList.toggle('on',dispCur==='THB');
+  if(bU) bU.classList.toggle('on',dispCur==='USD');
 }
 function onRate(){rate=parseFloat(document.getElementById('rateI').value)||33.5;save();renderAll();}
 
@@ -3151,8 +3157,8 @@ function toggleTxTable(){
   else{wrap.style.maxHeight='0';btn.textContent='▼ แสดง';}
 }
 
-function openModal(id){document.getElementById(id).classList.add('open');}
-function closeModal(id){document.getElementById(id).classList.remove('open');}
+function openModal(id){const el=document.getElementById(id);if(el)el.classList.add('open');}
+function closeModal(id){const el=document.getElementById(id);if(el)el.classList.remove('open');}
 function bgClose(e,id){if(e.target.id===id)closeModal(id);}
 
 function openAdd(){
@@ -3450,19 +3456,22 @@ function setBgTheme(id) {
    '--border','--b2','--text','--text2','--muted'].forEach(v =>
     document.documentElement.style.removeProperty(v));
   const t = BG_THEMES.find(x => x.id === id);
-  if (t) document.getElementById('bgDot').style.background = t.hex;
+  const dot=document.getElementById('bgDot');
+  if (t && dot) dot.style.background = t.hex;
   BG_THEMES.forEach(x => {
     const el = document.getElementById('btsw_' + x.id);
     if (el) el.classList.toggle('active', x.id === id);
   });
   // ปิด active state ของ paired buttons ด้วย
   document.querySelectorAll('.paired-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('bgThemePanel').classList.remove('open');
+  const panel=document.getElementById('bgThemePanel');
+  if(panel) panel.classList.remove('open');
 }
 
 function toggleBgPanel(e) {
   e.stopPropagation();
-  document.getElementById('bgThemePanel').classList.toggle('open');
+  const p=document.getElementById('bgThemePanel');
+  if(p) p.classList.toggle('open');
 }
 
 /* ═══════════════════════════════════════════
@@ -3513,8 +3522,6 @@ const GM_STOCKS = [
   {t:'ADA',   n:'Cardano',           cat:'crypto',ex:'Crypto',cg:'cardano'},
   {t:'DOGE',  n:'Dogecoin',          cat:'crypto',ex:'Crypto',cg:'dogecoin'},
 ];
-
-let gmData={}, gmCat='all', gmSearch='', gmTimer=null, gmCdTimer=null, gmSec=30;
 
 // Build proxy URL correctly for each service
 function gmProxyUrl(baseUrl, targetUrl){
@@ -3723,17 +3730,24 @@ const FIREBASE_CONFIG = {
 };
 
 let _auth=null,_db=null;
-let currentUser=null,cloudSaveTimer=null,portListener=null;
+/* ─── FIREBASE AUTH & CLOUD ─── */
 let offlineMode=false;
 
 function initFirebase(){
   try{
+    if(typeof firebase==='undefined') throw new Error('Firebase SDK not loaded');
     firebase.initializeApp(FIREBASE_CONFIG);
     _auth=firebase.auth();
     _db=firebase.firestore();
     _auth.onAuthStateChanged(onAuthChanged);
-    document.getElementById('loginOverlay').style.display='flex';
-  }catch(e){console.warn('Firebase init:',e);offlineMode=true;}
+    const ov=document.getElementById('loginOverlay');
+    if(ov) ov.style.display='flex';
+  }catch(e){
+    console.warn('Firebase init:',e.message,'— running in offline mode');
+    offlineMode=true;
+    const ov=document.getElementById('loginOverlay');
+    if(ov) ov.style.display='none'; // ปิด loginOverlay ถ้า Firebase ไม่พร้อม
+  }
 }
 
 async function onAuthChanged(user){
@@ -3906,8 +3920,10 @@ function toggleMobileSidebar(){
   }
 }
 function closeMobileSidebar(){
-  document.getElementById('sidebar').classList.remove('mobile-open');
-  document.getElementById('sbBackdrop').classList.remove('on');
+  const sb=document.getElementById('sidebar');
+  const bd=document.getElementById('sbBackdrop');
+  if(sb) sb.classList.remove('mobile-open');
+  if(bd) bd.classList.remove('on');
 }
 const _origShowTab=showTab;
 showTab=function(id){
