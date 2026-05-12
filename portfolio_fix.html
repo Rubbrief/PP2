@@ -3734,6 +3734,16 @@ let _auth=null,_db=null;
 let offlineMode=false;
 
 function initFirebase(){
+  // Firebase Auth ทำงานได้เฉพาะ http / https เท่านั้น
+  const proto=location.protocol;
+  const supported=proto==='http:'||proto==='https:';
+  if(!supported){
+    console.info('Firebase: ไม่รองรับ protocol "'+proto+'" — เปิดโหมดออฟไลน์อัตโนมัติ');
+    offlineMode=true;
+    const ov=document.getElementById('loginOverlay');
+    if(ov) ov.style.display='none';
+    return;
+  }
   try{
     if(typeof firebase==='undefined') throw new Error('Firebase SDK not loaded');
     firebase.initializeApp(FIREBASE_CONFIG);
@@ -3746,7 +3756,7 @@ function initFirebase(){
     console.warn('Firebase init:',e.message,'— running in offline mode');
     offlineMode=true;
     const ov=document.getElementById('loginOverlay');
-    if(ov) ov.style.display='none'; // ปิด loginOverlay ถ้า Firebase ไม่พร้อม
+    if(ov) ov.style.display='none';
   }
 }
 
@@ -3781,8 +3791,18 @@ function updateUserUI(user){
 }
 
 function signInWithGoogle(){
+  if(offlineMode||!_auth){
+    alert('⚠️ ไม่สามารถล็อกอินได้\n\nกรุณาเปิดไฟล์จากเว็บเบราว์เซอร์โดยตรง (http/https)\nไม่ใช่จากแอปอื่น เช่น Facebook หรือ Line');
+    return;
+  }
   const provider=new firebase.auth.GoogleAuthProvider();
-  _auth.signInWithPopup(provider).catch(e=>alert('เข้าสู่ระบบไม่ได้: '+e.message));
+  _auth.signInWithPopup(provider).catch(e=>{
+    if(e.code==='auth/operation-not-supported-in-this-environment'){
+      alert('⚠️ เข้าสู่ระบบไม่ได้\n\nกรุณาเปิดไฟล์ด้วย Chrome หรือ Safari โดยตรง\nไม่ใช่จากแอป Facebook / Line / Messenger');
+    } else {
+      alert('เข้าสู่ระบบไม่ได้: '+e.message);
+    }
+  });
 }
 
 function signOut(){
@@ -3793,7 +3813,8 @@ function signOut(){
 
 function useOffline(){
   offlineMode=true;
-  document.getElementById('loginOverlay').style.display='none';
+  const ov=document.getElementById('loginOverlay');
+  if(ov) ov.style.display='none';
 }
 
 async function loadFromCloud(){
