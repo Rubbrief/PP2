@@ -7,7 +7,8 @@
 <meta name="apple-mobile-web-app-title" content="Portfolio">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#07090d">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="application-name" content="Portfolio Tracker">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Portfolio Tracker — DCA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -396,18 +397,14 @@ body{display:flex;min-height:100vh;overflow-x:hidden}
 .tab-panel.active{display:block}
 
 /* ══════════════════════════════════════════
-   RESPONSIVE / MOBILE — FULL FIX
+   MOBILE & PWA STYLES
 ══════════════════════════════════════════ */
-html{overflow-x:hidden}
-body{overflow-x:hidden}
-img,canvas,svg,iframe{max-width:100%}
-
 /* Sidebar backdrop */
 #sbBackdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:499;backdrop-filter:blur(2px)}
 #sbBackdrop.on{display:block}
 
 /* Hamburger button (mobile only) */
-.sb-mob-btn{display:none;width:36px;height:36px;min-width:36px;background:var(--s2);border:1px solid var(--border);
+.sb-mob-btn{display:none;width:36px;height:36px;background:var(--s2);border:1px solid var(--border);
   border-radius:8px;cursor:pointer;align-items:center;justify-content:center;
   color:var(--text2);flex-shrink:0;transition:all .2s}
 .sb-mob-btn:hover{border-color:var(--gold);color:var(--gold)}
@@ -415,12 +412,11 @@ img,canvas,svg,iframe{max-width:100%}
 /* Bottom nav */
 #bottomNav{display:none;position:fixed;bottom:0;left:0;right:0;
   background:var(--card-bg,var(--s1));border-top:1px solid var(--border);
-  z-index:450;padding:5px 4px calc(5px + env(safe-area-inset-bottom,0px));
-  box-shadow:0 -4px 20px rgba(0,0,0,.25)}
-.bnav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
+  z-index:450;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));
+  box-shadow:0 -4px 20px rgba(0,0,0,.3)}
+.bnav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
   background:none;border:none;cursor:pointer;padding:5px 2px;
-  color:var(--muted);font-family:var(--fn);font-size:.52rem;transition:color .15s;min-width:0;
-  -webkit-tap-highlight-color:transparent}
+  color:var(--muted);font-family:var(--fn);font-size:.52rem;transition:color .15s;min-width:0}
 .bnav-btn.active{color:var(--gold)}
 .bnav-btn .bni{font-size:1.05rem;line-height:1}
 .bnav-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:56px;display:block}
@@ -431,109 +427,75 @@ img,canvas,svg,iframe{max-width:100%}
   border-radius:10px;margin-bottom:12px}
 #pwaInstall p{flex:1;font-size:.75rem;color:var(--text2)}
 
-/* ─── TABLET (max 1024px) ─── */
-@media(max-width:1024px){
-  .wrap{padding:14px 12px 80px!important}
-}
-
-/* ─── MOBILE (max 768px) ─── */
 @media(max-width:768px){
-  /* ── Sidebar → overlay drawer ── */
+  /* Prevent ALL horizontal overflow */
+  html, body { overflow-x:hidden!important; max-width:100vw!important; }
+  .wrap { max-width:100vw!important; overflow-x:hidden!important; }
+
+  /* Sidebar → overlay drawer */
   .sidebar{
     transform:translateX(-100%);
     width:240px!important;
     z-index:600;
     transition:transform .28s cubic-bezier(.4,0,.2,1);
+    box-shadow:none;
   }
-  .sidebar.collapsed{transform:translateX(-100%)!important;width:240px!important}
+  .sidebar.collapsed{transform:translateX(-100%);width:240px!important}
   .sidebar.mobile-open{transform:translateX(0)!important;box-shadow:8px 0 40px rgba(0,0,0,.5)}
-  .sidebar.mobile-open .sb-lbl,.sidebar.mobile-open .sb-logo,
-  .sidebar.mobile-open .sb-user-name{opacity:1!important;max-width:200px!important;flex:unset!important;width:auto!important}
+  .sidebar.mobile-open .sb-lbl{opacity:1!important;max-width:200px!important}
+  .sidebar.mobile-open .sb-logo{opacity:1!important;width:auto!important;flex:1!important}
+  .sidebar.mobile-open .sb-user-name{opacity:1!important;max-width:120px!important}
 
-  /* ── Wrap full width ── */
-  .wrap{margin-left:0!important;padding:10px 10px 84px!important;max-width:100vw;overflow-x:hidden}
+  /* Content takes full width */
+  .wrap{margin-left:0!important;padding:12px 10px 84px!important}
 
-  /* ── Port bar scroll ── */
+  /* portBar horizontal scroll */
   #portBar{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   #portBar::-webkit-scrollbar{display:none}
   #portTabs{flex-wrap:nowrap}
 
-  /* ── Header ── */
+  /* Header stacks nicely */
   header{flex-direction:column;align-items:stretch;gap:8px}
-  .brand{display:flex;align-items:center;gap:8px}
+  .brand{display:flex;align-items:center;justify-content:space-between}
   .hdr-r{overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   .hdr-r::-webkit-scrollbar{display:none}
-  .hdr-r .pill input{width:70px}
 
-  /* ── Show hamburger / hide desktop sidebar toggle ── */
+  /* Show hamburger */
   .sb-mob-btn{display:flex}
 
-  /* ── Bottom nav ── */
+  /* Show bottom nav */
   #bottomNav{display:flex}
 
-  /* ── Cards ── */
+  /* Single column cards */
   .row2,.row3,.row4{grid-template-columns:1fr!important}
-  .card{padding:14px 12px}
 
-  /* ── Goal Tracker ── */
-  .gg{grid-template-columns:1fr!important}
-  .gkpi{grid-template-columns:1fr 1fr!important}
-  .gf-input-row input[type=number]{width:60px}
+  /* Tables */
+  .tx-w{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .gg-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 
-  /* ── Stats grid ── */
-  .stats{grid-template-columns:1fr 1fr!important}
-
-  /* ── Tables ── */
-  .tx-w,.gg-out,.gg-wrap,.sp-wrap,.pr-wrap{overflow-x:auto!important;-webkit-overflow-scrolling:touch}
-  .tx-t{min-width:700px}
-  .gg-t{min-width:600px}
-
-  /* ── Performance table ── */
-  .perf-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-
-  /* ── Theme bar ── */
-  .theme-bar{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:8px 10px}
+  /* Theme bar scroll */
+  .theme-bar{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   .theme-bar::-webkit-scrollbar{display:none}
-  #themePanel{overflow-x:hidden}
 
-  /* ── Ticker ── */
-  .ticker{overflow:hidden}
-
-  /* ── Chart containers ── */
-  .chart-wrap,[id$="Chart"]{max-width:100%}
-  canvas{max-width:100%!important}
-
-  /* ── Modal full width ── */
-  .ov .modal{width:96%!important;max-width:100%!important;padding:18px 14px;margin:8px}
-
-  /* ── Bigger touch targets ── */
-  .btn{min-height:36px;padding:7px 14px;-webkit-tap-highlight-color:transparent}
+  /* Bigger touch targets */
+  .btn{min-height:36px;padding:7px 14px}
   .ic,.ic.del{width:32px;height:32px;font-size:.85rem}
   .tog-btn{padding:7px 12px}
   .sb-tab{padding:9px 6px}
 
-  /* ── Port tabs ── */
-  .port-tab{padding:6px 10px;font-size:.7rem}
+  /* Modal full screen */
+  .modal{max-height:92vh;margin:16px}
+  .ov .modal{width:96%!important;max-width:100%!important}
+
+  /* Port tabs on mobile */
+  .port-tab{padding:7px 10px;font-size:.7rem}
   .port-tab-name{max-width:80px}
-
-  /* ── Search box ── */
-  #txSearch{width:150px!important}
-
-  /* ── Toggle buttons in tog group ── */
-  .tog{flex-wrap:nowrap}
 }
 
-/* ─── SMALL MOBILE (max 420px) ─── */
 @media(max-width:420px){
-  .wrap{padding:8px 8px 84px!important}
-  .card{padding:12px 10px}
-  .brand h1{font-size:1.2rem}
-  .gkpi{grid-template-columns:1fr!important}
-  .stats{grid-template-columns:1fr!important}
-  .hdr-r .pill{white-space:nowrap}
-  .hdr-r .pill input{width:60px}
-  #txSearch{width:120px!important}
-  .btn{font-size:.72rem;padding:6px 10px}
+  .wrap{padding:10px 8px 84px!important}
+  .card{padding:14px 12px}
+  .brand h1{font-size:1.25rem}
 }
 
 </style>
@@ -612,18 +574,29 @@ img,canvas,svg,iframe{max-width:100%}
   <button id="portAddBtn" onclick="createPort()">＋ พอร์ตใหม่</button>
 </div>
 
+<div id="pwaInstall">
+  <p>📱 ติดตั้งเป็นแอปบนมือถือได้เลย — เร็วกว่าเปิดเบราว์เซอร์</p>
+  <button class="btn btn-gold" id="pwaInstallBtn" style="font-size:.72rem;padding:6px 14px">ติดตั้ง</button>
+  <button class="btn btn-ghost" onclick="document.getElementById('pwaInstall').style.display='none'" style="font-size:.7rem;padding:6px 10px">✕</button>
+</div>
+
 <div id="tab-overview" class="tab-panel active">
-<div class="theme-bar" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-  <span style="font-size:0.62rem;color:var(--muted);font-weight:600;text-transform:uppercase;white-space:nowrap">🎨 Accent:</span>
-  <div id="themeBtns" style="display:flex;gap:5px;flex-wrap:wrap;"></div>
-  <div class="paired-sep"></div>
-  <span style="font-size:0.62rem;color:var(--muted);font-weight:600;text-transform:uppercase;white-space:nowrap">🎭 คู่สี:</span>
-  <div id="pairedBtns" style="display:flex;gap:5px;flex-wrap:wrap;"></div>
-  <div style="margin-left:auto">
+<!-- ธีมซ่อนอยู่ใน panel — กดปุ่ม 🎨 ในหัวหน้าเพื่อเปิด -->
+<div id="themePanel" style="display:none;background:var(--card-bg,var(--s1));border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:14px;flex-direction:column;gap:10px">
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+    <span style="font-size:0.62rem;color:var(--muted);font-weight:600;text-transform:uppercase;white-space:nowrap">🎨 Accent:</span>
+    <div id="themeBtns" style="display:flex;gap:5px;flex-wrap:wrap;"></div>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+    <span style="font-size:0.62rem;color:var(--muted);font-weight:600;text-transform:uppercase;white-space:nowrap">🎭 คู่สี:</span>
+    <div id="pairedBtns" style="display:flex;gap:5px;flex-wrap:wrap;"></div>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+    <span style="font-size:0.62rem;color:var(--muted);font-weight:600;text-transform:uppercase;white-space:nowrap">🖼 พื้นหลัง:</span>
     <div class="bg-theme-wrap">
       <button class="bg-theme-btn" id="bgThemeBtn" onclick="toggleBgPanel(event)">
         <div id="bgDot" style="width:12px;height:12px;border-radius:3px;background:#07090d;border:1px solid rgba(255,255,255,.3);flex-shrink:0"></div>
-        พื้นหลัง
+        เลือกพื้นหลัง
       </button>
       <div class="bg-theme-panel" id="bgThemePanel">
         <div class="btp-title">เลือกโทนสีพื้นหลัง</div>
@@ -634,7 +607,15 @@ img,canvas,svg,iframe{max-width:100%}
 </div>
 
 <header>
-  <div class="brand"><h1>◈ Portfolio Tracker</h1><p>DCA Investment Dashboard</p></div>
+  <div class="brand">
+    <button class="sb-mob-btn" onclick="toggleMobileSidebar()" title="เมนู">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+    <div>
+      <h1>◈ Portfolio Tracker</h1>
+      <p>DCA Investment Dashboard</p>
+    </div>
+  </div>
   <div class="hdr-r">
     <div class="pill" style="gap:6px"><label>USD/THB</label><input type="number" id="rateI" value="33" step=".1" onchange="onRate()"><span id="rateStatus" title="คลิกเพื่อรีเฟรชอัตราแลกเปลี่ยน" style="font-size:.58rem;font-family:var(--mono);padding:1px 5px;border-radius:3px;background:rgba(255,255,255,.06);color:var(--muted);cursor:pointer;white-space:nowrap" onclick="fetchRate(true)">—</span></div>
     <div class="pill"><label>💵 เงินสด</label><input class="cash" type="number" id="cashI" value="0" step="100" placeholder="0" onchange="onCashChange(this)"></div>
@@ -647,6 +628,7 @@ img,canvas,svg,iframe{max-width:100%}
     <span class="cloud-status" id="cloudStatus" style="display:none">☁</span>
     <button class="btn btn-ghost" onclick="exportCSV()">⬇ CSV</button>
     <button class="btn btn-ghost" onclick="openDataDoctor()" title="ตรวจสอบและซ่อมข้อมูล">🩺 ตรวจข้อมูล</button>
+    <button class="btn btn-ghost" onclick="toggleThemePanel()" title="ตั้งค่าธีม" id="themePanelBtn" style="font-size:.8rem;padding:6px 10px">🎨</button>
     <button class="btn btn-gold"  onclick="openAdd()">+ เพิ่มรายการ</button>
     <label class="btn btn-ghost" style="cursor:pointer;display:inline-flex;align-items:center;gap:5px" title="นำเข้าไฟล์ Excel / CSV">
       📥 นำเข้า Excel
@@ -813,14 +795,30 @@ img,canvas,svg,iframe{max-width:100%}
 
 <div id="tab-history" class="tab-panel">
 <div class="card full">
-  <div class="card-h">
+  <div class="card-h" style="flex-wrap:wrap;gap:8px">
     <h3>📋 ประวัติรายการ <span id="txCount" class="note"></span></h3>
+    <!-- ปุ่มซื้อ/ขาย/ขายทั้งหมด -->
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+      <button class="btn" onclick="openBuy()"
+        style="background:rgba(52,211,153,.15);border:1px solid rgba(52,211,153,.35);color:var(--green);font-size:.75rem;padding:6px 14px;font-weight:700">
+        🟢 ซื้อ
+      </button>
+      <button class="btn" onclick="openSell()"
+        style="background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.35);color:var(--red);font-size:.75rem;padding:6px 14px;font-weight:700">
+        🔴 ขาย
+      </button>
+      <button class="btn btn-ghost" onclick="openSellAll()" title="ขายหุ้นทั้งหมดของ ticker ที่เลือก"
+        style="font-size:.72rem;padding:6px 12px">
+        💰 ขายทั้งหมด
+      </button>
+    </div>
+    <!-- Search + ซ่อน -->
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto">
       <div style="position:relative">
         <i class="fa-solid fa-magnifying-glass" style="position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.68rem;pointer-events:none"></i>
         <input id="txSearch" type="text" placeholder="ค้นหา Ticker / ประเภท / หมายเหตุ..."
           oninput="onTxSearch()"
-          style="background:var(--s2);border:1px solid var(--border);border-radius:7px;padding:6px 10px 6px 28px;color:var(--text);font-family:var(--fn);font-size:.75rem;outline:none;width:230px;transition:border-color .2s"
+          style="background:var(--s2);border:1px solid var(--border);border-radius:7px;padding:6px 10px 6px 28px;color:var(--text);font-family:var(--fn);font-size:.75rem;outline:none;width:200px;transition:border-color .2s"
           onfocus="this.style.borderColor='var(--gold)'" onblur="this.style.borderColor='var(--border)'">
       </div>
       <button class="btn btn-ghost" id="txToggleBtn" onclick="toggleTxTable()" style="font-size:.72rem;padding:4px 12px">▲ ซ่อน</button>
@@ -913,7 +911,7 @@ img,canvas,svg,iframe{max-width:100%}
   <div style="height:340px;position:relative"><canvas id="stockCh"></canvas></div>
   <div id="stockInfo" style="margin-top:10px"></div>
 </div>
-<div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><div class="sp-stats" id="spStats"></div></div>
+<div class="sp-stats" id="spStats"></div>
 
 </div><!-- /tab-panel stock -->
 
@@ -945,7 +943,7 @@ img,canvas,svg,iframe{max-width:100%}
     <button class="gm-cat"    data-cat="crypto" onclick="gmSetCat(this,'crypto')"><i class="fa-brands fa-bitcoin"></i> Crypto</button>
   </div>
   <!-- Grid -->
-  <div id="gm-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1px;background:var(--border)"></div>
+  <div id="gm-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:1px;background:var(--border)"></div>
   <div id="gm-empty" style="display:none;padding:60px;text-align:center;color:var(--muted);font-size:.85rem"><i class="fa-solid fa-circle-notch fa-spin" style="font-size:1.5rem;margin-bottom:12px;display:block"></i>กำลังโหลดข้อมูล...</div>
 </div>
 </div><!-- /tab-panel global -->
@@ -2002,6 +2000,135 @@ function deletePort(id,e){
   localStorage.setItem('pPORTS',JSON.stringify(portfolios));
   if(currentPortId===id) switchPort(portfolios[0].id);
   else renderPortBar();
+}
+
+function toggleThemePanel(){
+  const p=document.getElementById('themePanel');
+  const btn=document.getElementById('themePanelBtn');
+  const open=p.style.display==='flex';
+  p.style.display=open?'none':'flex';
+  btn.style.background=open?'':'rgba(232,184,109,.15)';
+  btn.style.borderColor=open?'':'var(--gold)';
+  btn.style.color=open?'':'var(--gold)';
+}
+// ปิด theme panel เมื่อคลิกข้างนอก
+document.addEventListener('click',e=>{
+  const p=document.getElementById('themePanel');
+  const btn=document.getElementById('themePanelBtn');
+  if(p&&p.style.display==='flex'&&!p.contains(e.target)&&e.target!==btn&&!btn?.contains(e.target)){
+    p.style.display='none';
+    if(btn){btn.style.background='';btn.style.borderColor='';btn.style.color='';}
+  }
+});
+
+
+/* ─── QUICK BUY / SELL ─── */
+function openBuy(){
+  openAdd();
+  document.getElementById('aType').value='Buy';
+}
+function openSell(){
+  openAdd();
+  document.getElementById('aType').value='Sell';
+}
+
+/* ─── SELL ALL ─── */
+function getHoldings(){
+  // คำนวณ holdings ปัจจุบัน: Buy - Sell per ticker
+  const h={};
+  txs.forEach(tx=>{
+    if(!h[tx.ticker]) h[tx.ticker]=0;
+    h[tx.ticker]+=(tx.type==='Buy'?tx.shares:-tx.shares);
+  });
+  // กรองเฉพาะที่ถือหุ้นอยู่ (> 0)
+  return Object.fromEntries(Object.entries(h).filter(([,v])=>v>0.000001));
+}
+
+function openSellAll(){
+  const holdings=getHoldings();
+  const tickers=Object.keys(holdings);
+  if(!tickers.length){alert('ไม่มีหุ้นที่ถือในพอร์ตตอนนี้');return;}
+  // Populate ticker select
+  const sel=document.getElementById('saTickerSel');
+  sel.innerHTML='<option value="">— เลือก Ticker —</option>'+
+    tickers.map(t=>`<option value="${t}">${t} (${fmtShares(holdings[t])} หุ้น)</option>`).join('');
+  // Reset
+  document.getElementById('saHoldingInfo').style.display='none';
+  document.getElementById('saPriceRow').style.display='none';
+  document.getElementById('saDateRow').style.display='none';
+  document.getElementById('saConfirmBtn').style.display='none';
+  document.getElementById('saSellDate').value=new Date().toISOString().slice(0,10);
+  document.getElementById('saSellPrice').value='';
+  openModal('sellAllMod');
+}
+
+function onSaTickerChange(){
+  const ticker=document.getElementById('saTickerSel').value;
+  if(!ticker){
+    document.getElementById('saHoldingInfo').style.display='none';
+    document.getElementById('saPriceRow').style.display='none';
+    document.getElementById('saDateRow').style.display='none';
+    document.getElementById('saConfirmBtn').style.display='none';
+    return;
+  }
+  const holdings=getHoldings();
+  const shares=holdings[ticker]||0;
+  const curPrice=prices[ticker]||0;
+  const cur=TICKER_CUR[ticker]||'THB';
+  document.getElementById('saSharesTotal').textContent=fmtShares(shares)+' หุ้น';
+  const dispPrice=cur==='USD'?(curPrice/rate) : curPrice;
+  document.getElementById('saCurrentPrice').textContent=
+    curPrice>0?(cur==='USD'?'$':'฿')+dispPrice.toLocaleString('th-TH',{maximumFractionDigits:4}):'ไม่มีราคา';
+  // Auto-fill price
+  document.getElementById('saSellPrice').value=curPrice>0?dispPrice.toFixed(cur==='USD'?4:2):'';
+  document.getElementById('saCur').value=cur;
+  onSaPriceChange();
+  document.getElementById('saHoldingInfo').style.display='';
+  document.getElementById('saPriceRow').style.display='';
+  document.getElementById('saDateRow').style.display='';
+  document.getElementById('saConfirmBtn').style.display='';
+}
+
+function onSaPriceChange(){
+  const ticker=document.getElementById('saTickerSel').value; if(!ticker) return;
+  const holdings=getHoldings();
+  const shares=holdings[ticker]||0;
+  const px=parseFloat(document.getElementById('saSellPrice').value)||0;
+  const cur=document.getElementById('saCur').value;
+  if(px>0){
+    const totTHB=cur==='USD'?px*shares*rate:px*shares;
+    document.getElementById('saTotalValue').textContent='฿'+totTHB.toLocaleString('th-TH',{maximumFractionDigits:2})+(cur==='USD'?` ($${(px*shares).toLocaleString('en-US',{maximumFractionDigits:2})})`: '');
+  }else{
+    document.getElementById('saTotalValue').textContent='—';
+  }
+}
+
+function confirmSellAll(){
+  const ticker=document.getElementById('saTickerSel').value; if(!ticker) return;
+  const holdings=getHoldings();
+  const shares=holdings[ticker];
+  if(!shares||shares<=0){alert('ไม่มีหุ้นที่ถืออยู่');return;}
+  let px=parseFloat(document.getElementById('saSellPrice').value);
+  const cur=document.getElementById('saCur').value;
+  const dateVal=document.getElementById('saSellDate').value;
+  if(!px){
+    // ใช้ราคาตลาดล่าสุด
+    const mp=prices[ticker]||0;
+    if(!mp){alert('กรุณาระบุราคาขาย');return;}
+    px=cur==='USD'?mp/rate:mp;
+  }
+  if(!confirm(`ยืนยัน: ขาย ${fmtShares(shares)} หุ้น ${ticker} ที่ราคา ${cur==='USD'?'$':'฿'}${px.toLocaleString()} ?`)) return;
+  const newTx={
+    id:Date.now(),type:'Sell',
+    ticker,price:px,shares,
+    currency:cur,commission:0,
+    date:dateVal,note:'Sell All'
+  };
+  txs.push(newTx);
+  save(); renderAll();
+  closeModal('sellAllMod');
+  // flash feedback
+  showTab('history');
 }
 
 function renderAll(){
@@ -3174,7 +3301,7 @@ const BG_THEMES = [
   {id:'white-black',   label:'ขาว+ดำ',    hex:'#ffffff'},
 ];
 const LIGHT_BG_IDS = ['pure-white','warm-white','pink','lavender','soft-purple','mint','bright-mint','yellow','bright-yellow','cream','light-blue','orange','white-black'];
-let curBgTheme = localStorage.getItem('gtBgTheme') || 'dark-black';
+let curBgTheme = localStorage.getItem('gtBgTheme') || 'mint';
 
 /* ═══════════════════════════════════════════
    INIT
@@ -3388,60 +3515,79 @@ const GM_STOCKS = [
 ];
 
 let gmData={}, gmCat='all', gmSearch='', gmTimer=null, gmCdTimer=null, gmSec=30;
-const GM_PROXY=['https://corsproxy.io/?','https://api.allorigins.win/raw?url='];
 
-async function gmFetchYF(tickers){
-  const syms=tickers.join('%2C');
-  const url=`https://query1.finance.yahoo.com/v8/finance/spark?symbols=${syms}&range=1d&interval=5m`;
-  for(const px of GM_PROXY){
+// Build proxy URL correctly for each service
+function gmProxyUrl(baseUrl, targetUrl){
+  // All proxies accept encoded target URL appended to their base
+  return baseUrl + encodeURIComponent(targetUrl);
+}
+
+// Ordered list of CORS proxies (fastest/most reliable first)
+const GM_PROXIES=[
+  'https://corsproxy.io/?url=',
+  'https://api.allorigins.win/raw?url=',
+  'https://api.codetabs.com/v1/proxy?quest=',
+  'https://thingproxy.freeboard.io/fetch/',
+];
+
+async function gmProxyFetch(url){
+  for(const px of GM_PROXIES){
     try{
-      const fullUrl=px.includes('allorigins')?px+encodeURIComponent(url):px+encodeURIComponent(url);
-      const r=await fetch(fullUrl,{signal:AbortSignal.timeout(8000)});
-      const j=await r.json();
-      if(j.spark?.result) return j.spark.result;
+      const r=await fetch(gmProxyUrl(px,url),{signal:AbortSignal.timeout(9000)});
+      if(!r.ok) continue;
+      const text=await r.text();
+      if(!text||text.length<10) continue;
+      return JSON.parse(text);
     }catch(e){}
   }
-  // fallback: v8/finance/chart per ticker for quotes
+  return null;
+}
+
+async function gmFetchYF(tickers){
+  const syms=tickers.join(',');
+  const url=`https://query1.finance.yahoo.com/v8/finance/spark?symbols=${encodeURIComponent(syms)}&range=1d&interval=5m`;
+  const j=await gmProxyFetch(url);
+  if(j?.spark?.result) return j.spark.result;
   return null;
 }
 
 async function gmFetchQuotes(tickers){
   const syms=tickers.join(',');
-  const url=`https://query1.finance.yahoo.com/v7/finance/quote?symbols=${syms}&fields=regularMarketPrice,regularMarketChangePercent,regularMarketPreviousClose,shortName`;
-  for(const px of GM_PROXY){
-    try{
-      const fullUrl=px.includes('allorigins')?px+encodeURIComponent(url):px+encodeURIComponent(url);
-      const r=await fetch(fullUrl,{signal:AbortSignal.timeout(8000)});
-      const j=await r.json();
-      if(j.quoteResponse?.result) return j.quoteResponse.result;
-    }catch(e){}
-  }
+  const url=`https://query1.finance.yahoo.com/v7/finance/quote?symbols=${encodeURIComponent(syms)}&fields=regularMarketPrice,regularMarketChangePercent,regularMarketPreviousClose,shortName`;
+  const j=await gmProxyFetch(url);
+  if(j?.quoteResponse?.result) return j.quoteResponse.result;
+  // fallback: query2
+  const url2=`https://query2.finance.yahoo.com/v7/finance/quote?symbols=${encodeURIComponent(syms)}&fields=regularMarketPrice,regularMarketChangePercent,regularMarketPreviousClose,shortName`;
+  const j2=await gmProxyFetch(url2);
+  if(j2?.quoteResponse?.result) return j2.quoteResponse.result;
   return [];
 }
 
 async function gmFetchCrypto(ids){
   try{
-    const r=await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${ids.join(',')}&vs_currencies=usd&include_24hr_change=true&include_sparkline=false`,{signal:AbortSignal.timeout(8000)});
-    return await r.json();
-  }catch(e){return {};}
+    const r=await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${ids.join(',')}&vs_currencies=usd&include_24hr_change=true&include_sparkline=false`,{signal:AbortSignal.timeout(9000)});
+    if(r.ok) return await r.json();
+  }catch(e){}
+  return {};
 }
 
 async function gmFetchAll(force=false){
   if(!document.getElementById('tab-global').classList.contains('active')&&!force) return;
-  document.getElementById('gm-empty').style.display='block';
-  document.getElementById('gm-grid').style.display='none';
+  const empty=document.getElementById('gm-empty');
+  const grid=document.getElementById('gm-grid');
+  empty.innerHTML='<i class="fa-solid fa-circle-notch fa-spin" style="font-size:1.5rem;margin-bottom:12px;display:block"></i>กำลังโหลดข้อมูล...';
+  empty.style.display='block';
+  grid.style.display='none';
 
   const yfTickers=GM_STOCKS.filter(s=>!s.cg).map(s=>s.t);
   const cgIds=GM_STOCKS.filter(s=>s.cg).map(s=>s.cg);
 
-  // Fetch in parallel
-  const [quotes, cryptoJ] = await Promise.all([
+  // Fetch quotes + crypto in parallel; sparklines optional
+  const [quotes, cryptoJ, sparkJ] = await Promise.all([
     gmFetchQuotes(yfTickers),
-    gmFetchCrypto(cgIds)
+    gmFetchCrypto(cgIds),
+    gmFetchYF(yfTickers).catch(()=>null)
   ]);
-
-  // Fetch sparklines separately
-  const sparkJ = await gmFetchYF(yfTickers).catch(()=>null);
 
   // Map YF quotes
   (quotes||[]).forEach(q=>{
@@ -3467,6 +3613,7 @@ async function gmFetchAll(force=false){
     if(d) gmData[s.t]={price:d.usd,chg:d.usd_24h_change,name:s.n,spark:null};
   });
 
+  // Always render — even partial data is better than blank
   gmRender();
   gmStartTimer();
 }
@@ -3480,8 +3627,15 @@ function gmRender(){
     if(q&&!s.t.toLowerCase().includes(q)&&!s.n.toLowerCase().includes(q)) return false;
     return true;
   });
-  if(!filtered.length){empty.innerHTML='<i class="fa-solid fa-circle-xmark" style="font-size:1.5rem;display:block;margin-bottom:8px"></i>ไม่พบข้อมูล';empty.style.display='block';grid.style.display='none';return;}
-  empty.style.display='none';grid.style.display='grid';
+  if(!filtered.length){
+    empty.innerHTML='<i class="fa-solid fa-circle-xmark" style="font-size:1.5rem;display:block;margin-bottom:8px"></i>ไม่พบข้อมูล';
+    empty.style.display='block';
+    grid.style.display='none';
+    return;
+  }
+  // Always show the grid (even if prices are still —)
+  empty.style.display='none';
+  grid.style.display='grid';
   grid.innerHTML=filtered.map(s=>{
     const d=gmData[s.t];
     const price=d?.price;
@@ -3737,64 +3891,146 @@ initFirebase();
 
 
 /* ══════════════════════════════════════════
-   MOBILE FUNCTIONS
+   MOBILE & PWA FUNCTIONS
 ══════════════════════════════════════════ */
 function toggleMobileSidebar(){
-  const sb=document.getElementById('sidebar'),bd=document.getElementById('sbBackdrop');
-  if(sb.classList.contains('mobile-open')){sb.classList.remove('mobile-open');bd.classList.remove('on');}
-  else{sb.classList.remove('collapsed');sb.classList.add('mobile-open');bd.classList.add('on');}
+  const sb=document.getElementById('sidebar');
+  const bd=document.getElementById('sbBackdrop');
+  if(sb.classList.contains('mobile-open')){
+    sb.classList.remove('mobile-open');
+    bd.classList.remove('on');
+  }else{
+    sb.classList.remove('collapsed');
+    sb.classList.add('mobile-open');
+    bd.classList.add('on');
+  }
 }
 function closeMobileSidebar(){
-  document.getElementById('sidebar')?.classList.remove('mobile-open');
-  document.getElementById('sbBackdrop')?.classList.remove('on');
+  document.getElementById('sidebar').classList.remove('mobile-open');
+  document.getElementById('sbBackdrop').classList.remove('on');
 }
-// Close sidebar when tab selected on mobile
 const _origShowTab=showTab;
-showTab=function(id){_origShowTab(id);if(window.innerWidth<=768)closeMobileSidebar();updateBottomNav(id);};
+showTab=function(id){
+  _origShowTab(id);
+  if(window.innerWidth<=768) closeMobileSidebar();
+  updateBottomNav(id);
+};
 function updateBottomNav(activeId){
-  document.querySelectorAll('.bnav-btn[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===activeId));
+  document.querySelectorAll('.bnav-btn[data-tab]').forEach(b=>{
+    b.classList.toggle('active',b.dataset.tab===activeId);
+  });
 }
 updateBottomNav(localStorage.getItem('pTab_v1')||'overview');
-
-// Swipe to open/close sidebar
-(function initSwipe(){
-  let sx=0,sy=0;
-  document.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
-  document.addEventListener('touchend',e=>{
-    const dx=e.changedTouches[0].clientX-sx;
-    const dy=Math.abs(e.changedTouches[0].clientY-sy);
-    if(dy>40) return; // vertical scroll
-    const sb=document.getElementById('sidebar');
-    if(dx>60&&sx<30&&window.innerWidth<=768) toggleMobileSidebar(); // swipe right from edge
-    if(dx<-60&&sb?.classList.contains('mobile-open')) closeMobileSidebar(); // swipe left to close
-  },{passive:true});
-})();
-
-// PWA
 (function initPWA(){
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="90" fill="#07090d"/><text x="256" y="360" font-size="310" text-anchor="middle" fill="#e8b86d" font-family="serif">&#9672;</text></svg>`;
-  const url='data:image/svg+xml,'+encodeURIComponent(svg);
-  const al=document.createElement('link');al.rel='apple-touch-icon';al.href=url;document.head.appendChild(al);
+  const iconSvg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="90" fill="#07090d"/><text x="256" y="360" font-size="320" text-anchor="middle" fill="#e8b86d" font-family="serif">&#9672;</text></svg>`;
+  const iconUrl='data:image/svg+xml,'+encodeURIComponent(iconSvg);
+  const al=document.createElement('link');al.rel='apple-touch-icon';al.href=iconUrl;
+  document.head.appendChild(al);
   try{
-    const m={name:'Portfolio Tracker',short_name:'Portfolio',start_url:location.href.split('?')[0],
-      display:'standalone',theme_color:'#07090d',background_color:'#07090d',
-      icons:[{src:url,sizes:'512x512',type:'image/svg+xml',purpose:'any maskable'}]};
-    const bl=document.createElement('link');bl.rel='manifest';
-    bl.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));
-    document.head.appendChild(bl);
+    const m={name:'Portfolio Tracker',short_name:'Portfolio',
+      start_url:location.href.split('?')[0],display:'standalone',
+      orientation:'portrait-primary',theme_color:'#07090d',background_color:'#07090d',
+      icons:[{src:iconUrl,sizes:'512x512',type:'image/svg+xml',purpose:'any maskable'}]};
+    const b=new Blob([JSON.stringify(m)],{type:'application/manifest+json'});
+    const ml=document.createElement('link');ml.rel='manifest';ml.href=URL.createObjectURL(b);
+    document.head.appendChild(ml);
   }catch(e){}
 })();
-let _pwaP=null;
+let _pwaPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{
-  e.preventDefault();_pwaP=e;
+  e.preventDefault();_pwaPrompt=e;
   const pi=document.getElementById('pwaInstall');if(pi)pi.style.display='flex';
 });
 document.getElementById('pwaInstallBtn')?.addEventListener('click',async()=>{
-  if(!_pwaP)return;_pwaP.prompt();await _pwaP.userChoice;
-  const pi=document.getElementById('pwaInstall');if(pi)pi.style.display='none';_pwaP=null;
+  if(!_pwaPrompt)return;
+  _pwaPrompt.prompt();await _pwaPrompt.userChoice;
+  const pi=document.getElementById('pwaInstall');if(pi)pi.style.display='none';
+  _pwaPrompt=null;
+});
+window.addEventListener('appinstalled',()=>{
+  const pi=document.getElementById('pwaInstall');if(pi)pi.style.display='none';
 });
 window.addEventListener('resize',()=>{if(window.innerWidth>768)closeMobileSidebar();});
 
 </script>
+<!-- BOTTOM NAV (mobile) -->
+<nav id="bottomNav">
+  <button class="bnav-btn" data-tab="overview" onclick="showTab('overview');updateBottomNav('overview')">
+    <i class="bni fa-solid fa-house"></i><span>ภาพรวม</span>
+  </button>
+  <button class="bnav-btn" data-tab="history" onclick="showTab('history');updateBottomNav('history')">
+    <i class="bni fa-solid fa-list"></i><span>รายการ</span>
+  </button>
+  <button class="bnav-btn" id="bnavAdd" onclick="openAdd()" style="color:var(--gold)">
+    <i class="bni fa-solid fa-circle-plus" style="font-size:1.5rem;margin:-2px 0"></i><span>เพิ่ม</span>
+  </button>
+  <button class="bnav-btn" data-tab="goal" onclick="showTab('goal');updateBottomNav('goal')">
+    <i class="bni fa-solid fa-bullseye"></i><span>เป้าหมาย</span>
+  </button>
+  <button class="bnav-btn" data-tab="global" onclick="showTab('global');updateBottomNav('global')">
+    <i class="bni fa-solid fa-globe"></i><span>ตลาด</span>
+  </button>
+</nav>
+
+<!-- ─── SELL ALL MODAL ─── -->
+<div class="ov" id="sellAllMod" onclick="bgClose(event,'sellAllMod')">
+<div class="modal" style="width:min(460px,96%)">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+    <h2 style="font-size:1rem;font-weight:700;color:var(--text)">💰 ขายหุ้นทั้งหมด</h2>
+    <button class="ic" onclick="closeModal('sellAllMod')">✕</button>
+  </div>
+  <!-- เลือก Ticker -->
+  <div style="margin-bottom:14px">
+    <label style="font-size:.75rem;color:var(--text2);display:block;margin-bottom:6px">เลือกหุ้นที่ต้องการขาย</label>
+    <select id="saTickerSel" onchange="onSaTickerChange()"
+      style="width:100%;background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:var(--fn);font-size:.85rem;outline:none">
+      <option value="">— เลือก Ticker —</option>
+    </select>
+  </div>
+  <!-- แสดงจำนวนหุ้นที่ถือ -->
+  <div id="saHoldingInfo" style="display:none;background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.2);border-radius:8px;padding:12px 14px;margin-bottom:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+      <div>
+        <div style="font-size:.7rem;color:var(--text2);margin-bottom:2px">จำนวนหุ้นที่ถือทั้งหมด</div>
+        <div id="saSharesTotal" style="font-size:1.4rem;font-weight:700;color:var(--green);font-family:var(--mono)">0</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:.7rem;color:var(--text2);margin-bottom:2px">ราคาตลาดปัจจุบัน</div>
+        <div id="saCurrentPrice" style="font-size:.95rem;font-weight:600;color:var(--text)">—</div>
+      </div>
+    </div>
+    <div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(52,211,153,.15)">
+      <div style="font-size:.7rem;color:var(--text2);margin-bottom:2px">มูลค่าโดยประมาณที่จะได้รับ</div>
+      <div id="saTotalValue" style="font-size:1.1rem;font-weight:700;color:var(--gold)">—</div>
+    </div>
+  </div>
+  <!-- ราคาขาย -->
+  <div id="saPriceRow" style="display:none;margin-bottom:14px">
+    <label style="font-size:.75rem;color:var(--text2);display:block;margin-bottom:6px">ราคาขาย/หน่วย</label>
+    <div style="display:flex;gap:8px;align-items:center">
+      <input type="number" id="saSellPrice" oninput="onSaPriceChange()" placeholder="0.00"
+        style="flex:1;background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:var(--mono);font-size:.9rem;outline:none">
+      <select id="saCur" onchange="onSaPriceChange()"
+        style="background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:9px 10px;color:var(--text);font-family:var(--fn);font-size:.8rem;outline:none">
+        <option>THB</option><option>USD</option>
+      </select>
+    </div>
+    <div style="margin-top:6px;font-size:.68rem;color:var(--muted)">* ระบบจะใช้ราคาตลาดล่าสุดโดยอัตโนมัติ ถ้าปล่อยว่างไว้</div>
+  </div>
+  <!-- วันที่ขาย -->
+  <div id="saDateRow" style="display:none;margin-bottom:18px">
+    <label style="font-size:.75rem;color:var(--text2);display:block;margin-bottom:6px">วันที่ขาย</label>
+    <input type="date" id="saSellDate"
+      style="width:100%;background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:var(--fn);font-size:.85rem;outline:none;box-sizing:border-box">
+  </div>
+  <div style="display:flex;gap:8px;justify-content:flex-end">
+    <button class="btn btn-ghost" onclick="closeModal('sellAllMod')">ยกเลิก</button>
+    <button class="btn" id="saConfirmBtn" onclick="confirmSellAll()" style="display:none;background:rgba(248,113,113,.2);border:1px solid rgba(248,113,113,.4);color:var(--red);font-weight:700">
+      🔴 ยืนยันขายทั้งหมด
+    </button>
+  </div>
+</div>
+</div>
+
 </body>
 </html>
